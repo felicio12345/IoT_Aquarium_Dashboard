@@ -28,10 +28,6 @@
       </div>
 
       <div id="adminUserControls" class="hidden items-center gap-2.5 flex-wrap">
-        <div id="espBadge" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-300">
-          <span id="espDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="espText">ESP32: Mengecek...</span>
-        </div>
         <span id="adminEmailDisplay" class="hidden sm:inline text-xs text-slate-400 mono"></span>
         <button id="logoutBtn" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 transition">
           Logout
@@ -377,7 +373,6 @@
 
       const errors = [];
 
-      // Update indikator selisih (Delta) secara real-time
       const tempSpanEl = document.getElementById("tempSpanBadge");
       const phSpanEl   = document.getElementById("phSpanBadge");
       if (!isNaN(tMin) && !isNaN(tMax)) {
@@ -395,12 +390,10 @@
           : "mono text-[10px] text-indigo-400";
       }
 
-      // 1. Validasi Nama
       if (name.length < 2) {
         errors.push("Nama profil ikan minimal 2 karakter.");
       }
 
-      // 2. Validasi Suhu (Batas biologis air tawar 15–35 °C, Min < Max, lebar rentang 0.5–8.0 °C)
       if (isNaN(tMin) || isNaN(tMax)) {
         errors.push("Nilai suhu minimum dan maksimum wajib diisi.");
       } else {
@@ -419,7 +412,6 @@
         }
       }
 
-      // 3. Validasi pH (Batas biologis & kalibrasi 4.5–9.5, Min < Max, lebar rentang 0.2–2.5 pH)
       if (isNaN(pMin) || isNaN(pMax)) {
         errors.push("Nilai pH minimum dan maksimum wajib diisi.");
       } else {
@@ -438,7 +430,6 @@
         }
       }
 
-      // 4. Validasi Kekeruhan & Ambang Tren R9
       if (isNaN(ntuMax) || ntuMax < 5 || ntuMax > 80) {
         errors.push("Batas maksimal kekeruhan harus berada antara 5 hingga 80 NTU.");
       }
@@ -448,7 +439,6 @@
         errors.push("Ambang tren kenaikan (R9) tidak boleh melebihi batas kekeruhan maksimal.");
       }
 
-      // Tampilkan / sembunyikan kotak error & kunci tombol simpan
       const box = document.getElementById("configValidationBox");
       const list = document.getElementById("configValidationList");
       const saveBtn = document.getElementById("btnSaveConfig");
@@ -466,7 +456,6 @@
       }
     }
 
-    // Pasang live validation saat admin mengetik/mengubah input profil
     ["cfgFishName", "cfgTempMin", "cfgTempMax", "cfgPhMin", "cfgPhMax", "cfgNtuMax", "cfgTrendTh"].forEach((id) => {
       document.getElementById(id).addEventListener("input", validateProfileConfig);
     });
@@ -701,33 +690,10 @@
     // =========================================================================
     // REALTIME TELEMETRY & FIREBASE LISTENERS
     // =========================================================================
-    let lastUptime = null;
-    let lastUptimeSeenAt = 0;
-
-    setInterval(() => {
-      const badge = document.getElementById("espBadge");
-      const dot = document.getElementById("espDot");
-      const text = document.getElementById("espText");
-      if (!badge) return;
-      badge.classList.remove("hidden");
-      if (lastUptime !== null && (Date.now() - lastUptimeSeenAt) < 10000) {
-        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
-        text.textContent = "ESP32: Online";
-      } else {
-        dot.className = "w-2 h-2 rounded-full bg-rose-500";
-        text.textContent = "ESP32: Offline";
-      }
-    }, 2000);
-
     function initRealtimeListeners() {
       onValue(ref(db, "sensor"), (snap) => {
         const data = snap.val();
         if (!data) return;
-
-        if (data.uptime_ms !== lastUptime) {
-          lastUptime = data.uptime_ms;
-          lastUptimeSeenAt = Date.now();
-        }
 
         document.getElementById("liveValTemp").textContent = Number(data.suhu ?? 0).toFixed(1);
         document.getElementById("liveValPh").textContent = Number(data.ph ?? 0).toFixed(2);
