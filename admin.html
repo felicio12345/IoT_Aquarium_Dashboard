@@ -1,1 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Admin — Guppy Aqua Monitor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0f172a; color: #f8fafc; }
+    .glass-card { background: rgba(30, 41, 59, 0.78); backdrop-filter: blur(12px); border: 1px solid rgba(148, 163, 184, 0.14); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
 
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 glass-card border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          &larr; Dashboard
+        </a>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-white">Portal Admin Sistem</h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Manajemen Profil Baku Mutu & Simulasi Pengujian</p>
+        </div>
+      </div>
+
+      <div id="adminUserControls" class="hidden items-center gap-3">
+        <span id="adminEmailDisplay" class="hidden sm:inline text-xs text-slate-400 font-mono"></span>
+        <button id="logoutBtn" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 transition">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: LOGIN FORM (Tampil jika belum login) -->
+  <main id="loginSection" class="flex-1 flex items-center justify-center px-4 py-12">
+    <div class="glass-card w-full max-w-md rounded-2xl p-7 shadow-2xl space-y-6">
+      <div class="text-center space-y-1.5">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-400 mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        </div>
+        <h2 class="text-xl font-bold text-white">Autentikasi Administrator</h2>
+        <p class="text-xs text-slate-400">Masuk untuk mengelola profil ikan, standar baku mutu, dan simulasi sensor.</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Email Admin</label>
+          <input type="email" id="emailInput" required placeholder="admin@aquarium.com"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Kata Sandi</label>
+          <input type="password" id="passwordInput" required placeholder="••••••••"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-500" />
+        </div>
+
+        <div id="loginErrorMsg" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-300"></div>
+
+        <button type="submit" id="loginSubmitBtn"
+                class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm transition shadow-lg shadow-cyan-950/50">
+          Masuk ke Portal Admin
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- VIEW 2: ADMIN PANEL (Tampil setelah login berhasil) -->
+  <main id="adminPanelSection" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Toast Notifikasi -->
+    <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-emerald-600 text-white text-sm font-medium shadow-xl"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- PANEL 1: PROFIL IKAN & CUSTOM BAKU MUTU (/config & /profiles) -->
+      <section class="glass-card rounded-2xl p-6 space-y-5">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-cyan-400">Konfigurasi Sistem</span>
+          <h2 class="text-lg font-bold text-white">Profil Ikan & Standar Baku Mutu</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Perubahan otomatis disinkronkan ke memori NVS ESP32 dalam 3 detik.</p>
+        </div>
+
+        <!-- Preset Pilihan Ikan -->
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Pilih Preset Spesies Ikan</label>
+          <select id="presetSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-500">
+            <option value="guppy">Ikan Guppy (25.0–28.0 °C | pH 6.5–8.0 | &lt;25 NTU)</option>
+            <option value="cupang">Ikan Cupang / Betta (24.0–28.0 °C | pH 6.5–7.5 | &lt;20 NTU)</option>
+            <option value="neon_tetra">Ikan Neon Tetra (22.0–26.0 °C | pH 6.0–7.0 | &lt;15 NTU)</option>
+            <option value="maskoki">Ikan Mas Koki (20.0–24.0 °C | pH 7.0–8.0 | &lt;30 NTU)</option>
+            <option value="discus">Ikan Discus (28.0–30.0 °C | pH 6.0–6.8 | &lt;15 NTU)</option>
+            <option value="custom">Kustomisasi Manual...</option>
+          </select>
+        </div>
+
+        <form id="configForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Nama Profil / Spesies</label>
+            <input type="text" id="cfgNamaIkan" required
+                   class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Suhu Min (°C)</label>
+              <input type="number" step="0.1" id="cfgSuhuMin" required
+                     class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Suhu Max (°C)</label>
+              <input type="number" step="0.1" id="cfgSuhuMax" required
+                     class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">pH Min</label>
+              <input type="number" step="0.1" id="cfgPhMin" required
+                     class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">pH Max</label>
+              <input type="number" step="0.1" id="cfgPhMax" required
+                     class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Batas Kekeruhan (NTU)</label>
+              <input type="number" step="1" id="cfgNtuMax" required
+                     class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Ambang Tren R9 (NTU/jam)</label>
+              <input type="number" step="1" id="cfgTrendTh" required
+                     class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+            </div>
+          </div>
+
+          <button type="submit"
+                  class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm transition">
+            Simpan & Terapkan ke ESP32
+          </button>
+        </form>
+      </section>
+
+      <!-- PANEL 2: SIMULASI VIRTUAL SENSOR (/simulasi) -->
+      <section class="glass-card rounded-2xl p-6 space-y-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Pengujian & Kalibrasi Aturan</span>
+            <h2 class="text-lg font-bold text-white">Simulasi Virtual Parameter Sensor</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Override pembacaan sensor fisik untuk menguji evaluasi aturan R1–R10.</p>
+          </div>
+          <button type="button" id="resetSimBtn"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">
+            Matikan Semua
+          </button>
+        </div>
+
+        <form id="simulasiForm" class="space-y-4">
+          <!-- Override Suhu -->
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-medium text-slate-200 flex items-center gap-2">
+                <input type="checkbox" id="simOvSuhu" class="w-4 h-4 rounded accent-amber-500" />
+                Override Suhu (°C)
+              </label>
+              <span id="simSuhuDisplay" class="text-sm font-mono font-bold text-amber-400">26.5 °C</span>
+            </div>
+            <input type="range" id="simSuhuVal" min="15" max="40" step="0.5" value="26.5" class="w-full accent-amber-500" />
+          </div>
+
+          <!-- Override pH -->
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-medium text-slate-200 flex items-center gap-2">
+                <input type="checkbox" id="simOvPh" class="w-4 h-4 rounded accent-amber-500" />
+                Override pH
+              </label>
+              <span id="simPhDisplay" class="text-sm font-mono font-bold text-amber-400">7.2</span>
+            </div>
+            <input type="range" id="simPhVal" min="4.0" max="10.5" step="0.1" value="7.2" class="w-full accent-amber-500" />
+          </div>
+
+          <!-- Override Turbidity -->
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-medium text-slate-200 flex items-center gap-2">
+                <input type="checkbox" id="simOvNtu" class="w-4 h-4 rounded accent-amber-500" />
+                Override Kekeruhan (NTU)
+              </label>
+              <span id="simNtuDisplay" class="text-sm font-mono font-bold text-amber-400">12 NTU</span>
+            </div>
+            <input type="range" id="simNtuVal" min="0" max="100" step="1" value="12" class="w-full accent-amber-500" />
+          </div>
+
+          <!-- Trigger Trend R9 -->
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-slate-200">Simulasi Tren Kekeruhan Naik (Rule R9)</p>
+              <p class="text-xs text-slate-400">Memicu peringatan kenaikan &ge; ambang NTU/jam</p>
+            </div>
+            <input type="checkbox" id="simTrendR9" class="w-5 h-5 rounded accent-amber-500" />
+          </div>
+
+          <button type="submit"
+                  class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-sm transition">
+            Terapkan Parameter Simulasi
+          </button>
+        </form>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDiebfgdgOHNO4ox2TQgaXs9zJLH90_iX8",
+      authDomain: "aquarium-monitor-guppy.firebaseapp.com",
+      databaseURL: "https://aquarium-monitor-guppy-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "aquarium-monitor-guppy",
+      storageBucket: "aquarium-monitor-guppy.firebasestorage.app",
+      messagingSenderId: "528779591056",
+      appId: "1:528779591056:web:64ce8cf13f24357f7ac715",
+      measurementId: "G-6PSWRBNPF2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+
+    const FISH_PRESETS = {
+      guppy:      { nama_ikan: "Ikan Guppy", suhu_min: 25.0, suhu_max: 28.0, ph_min: 6.5, ph_max: 8.0, turbidity_max: 25, trend_threshold: 5 },
+      cupang:     { nama_ikan: "Ikan Cupang", suhu_min: 24.0, suhu_max: 28.0, ph_min: 6.5, ph_max: 7.5, turbidity_max: 20, trend_threshold: 5 },
+      neon_tetra: { nama_ikan: "Ikan Neon Tetra", suhu_min: 22.0, suhu_max: 26.0, ph_min: 6.0, ph_max: 7.0, turbidity_max: 15, trend_threshold: 4 },
+      maskoki:    { nama_ikan: "Ikan Mas Koki", suhu_min: 20.0, suhu_max: 24.0, ph_min: 7.0, ph_max: 8.0, turbidity_max: 30, trend_threshold: 6 },
+      discus:     { nama_ikan: "Ikan Discus", suhu_min: 28.0, suhu_max: 30.0, ph_min: 6.0, ph_max: 6.8, turbidity_max: 15, trend_threshold: 4 }
+    };
+
+    const showToast = (msg, isError = false) => {
+      const toast = document.getElementById("toastBanner");
+      toast.textContent = msg;
+      toast.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl text-white text-sm font-medium shadow-xl ${isError ? "bg-rose-600" : "bg-emerald-600"}`;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 3000);
+    };
+
+    // Auth State Listener
+    onAuthStateChanged(auth, (user) => {
+      const loginSection = document.getElementById("loginSection");
+      const adminPanelSection = document.getElementById("adminPanelSection");
+      const adminUserControls = document.getElementById("adminUserControls");
+
+      if (user) {
+        loginSection.classList.add("hidden");
+        adminPanelSection.classList.remove("hidden");
+        adminUserControls.classList.remove("hidden");
+        adminUserControls.classList.add("flex");
+        document.getElementById("adminEmailDisplay").textContent = user.email;
+        loadCurrentData();
+      } else {
+        loginSection.classList.remove("hidden");
+        adminPanelSection.classList.add("hidden");
+        adminUserControls.classList.add("hidden");
+        adminUserControls.classList.remove("flex");
+      }
+    });
+
+    // Login Submit
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      const errBox = document.getElementById("loginErrorMsg");
+      const btn = document.getElementById("loginSubmitBtn");
+
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Memverifikasi...";
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        errBox.textContent = "Login gagal: Email atau kata sandi admin tidak valid.";
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk ke Portal Admin";
+      }
+    });
+
+    // Logout
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    // Preset Dropdown Change
+    document.getElementById("presetSelect").addEventListener("change", (e) => {
+      const val = e.target.value;
+      if (FISH_PRESETS[val]) {
+        const p = FISH_PRESETS[val];
+        document.getElementById("cfgNamaIkan").value = p.nama_ikan;
+        document.getElementById("cfgSuhuMin").value = p.suhu_min;
+        document.getElementById("cfgSuhuMax").value = p.suhu_max;
+        document.getElementById("cfgPhMin").value = p.ph_min;
+        document.getElementById("cfgPhMax").value = p.ph_max;
+        document.getElementById("cfgNtuMax").value = p.turbidity_max;
+        document.getElementById("cfgTrendTh").value = p.trend_threshold;
+      }
+    });
+
+    // Slider Display Listeners
+    document.getElementById("simSuhuVal").addEventListener("input", (e) => {
+      document.getElementById("simSuhuDisplay").textContent = `${Number(e.target.value).toFixed(1)} °C`;
+    });
+    document.getElementById("simPhVal").addEventListener("input", (e) => {
+      document.getElementById("simPhDisplay").textContent = Number(e.target.value).toFixed(1);
+    });
+    document.getElementById("simNtuVal").addEventListener("input", (e) => {
+      document.getElementById("simNtuDisplay").textContent = `${e.target.value} NTU`;
+    });
+
+    // Load Existing Config & Simulasi from Firebase
+    function loadCurrentData() {
+      onValue(ref(db, "config"), (snap) => {
+        const cfg = snap.val();
+        if (!cfg) return;
+        document.getElementById("cfgNamaIkan").value = cfg.nama_ikan ?? "Ikan Guppy";
+        document.getElementById("cfgSuhuMin").value = cfg.suhu_min ?? 25.0;
+        document.getElementById("cfgSuhuMax").value = cfg.suhu_max ?? 28.0;
+        document.getElementById("cfgPhMin").value = cfg.ph_min ?? 6.5;
+        document.getElementById("cfgPhMax").value = cfg.ph_max ?? 8.0;
+        document.getElementById("cfgNtuMax").value = cfg.turbidity_max ?? 25;
+        document.getElementById("cfgTrendTh").value = cfg.trend_threshold ?? 5;
+      }, { onlyOnce: true });
+
+      onValue(ref(db, "profiles/active_id"), (snap) => {
+        const id = snap.val();
+        if (id && document.querySelector(`#presetSelect option[value="${id}"]`)) {
+          document.getElementById("presetSelect").value = id;
+        }
+      }, { onlyOnce: true });
+
+      onValue(ref(db, "simulasi"), (snap) => {
+        const sim = snap.val();
+        if (!sim) return;
+        document.getElementById("simOvSuhu").checked = Boolean(sim.override_suhu);
+        document.getElementById("simOvPh").checked = Boolean(sim.override_ph);
+        document.getElementById("simOvNtu").checked = Boolean(sim.override_turbidity);
+        document.getElementById("simTrendR9").checked = Boolean(sim.trigger_trend_r9);
+
+        const sVal = sim.suhu ?? 26.5;
+        const pVal = sim.ph ?? 7.2;
+        const nVal = sim.turbidity ?? 12;
+
+        document.getElementById("simSuhuVal").value = sVal;
+        document.getElementById("simSuhuDisplay").textContent = `${Number(sVal).toFixed(1)} °C`;
+        document.getElementById("simPhVal").value = pVal;
+        document.getElementById("simPhDisplay").textContent = Number(pVal).toFixed(1);
+        document.getElementById("simNtuVal").value = nVal;
+        document.getElementById("simNtuDisplay").textContent = `${nVal} NTU`;
+      }, { onlyOnce: true });
+    }
+
+    // Save Config (/config & /profiles)
+    document.getElementById("configForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const activeId = document.getElementById("presetSelect").value;
+      const payload = {
+        nama_ikan: document.getElementById("cfgNamaIkan").value.trim(),
+        suhu_min: parseFloat(document.getElementById("cfgSuhuMin").value),
+        suhu_max: parseFloat(document.getElementById("cfgSuhuMax").value),
+        ph_min: parseFloat(document.getElementById("cfgPhMin").value),
+        ph_max: parseFloat(document.getElementById("cfgPhMax").value),
+        turbidity_max: parseFloat(document.getElementById("cfgNtuMax").value),
+        trend_threshold: parseFloat(document.getElementById("cfgTrendTh").value)
+      };
+
+      try {
+        await set(ref(db, "config"), payload);
+        await set(ref(db, "profiles"), { active_id: activeId });
+        showToast("Profil & standar baku mutu berhasil disimpan ke Firebase!");
+      } catch (err) {
+        showToast("Gagal menyimpan konfigurasi: " + err.message, true);
+      }
+    });
+
+    // Save Simulasi (/simulasi)
+    document.getElementById("simulasiForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        override_suhu: document.getElementById("simOvSuhu").checked,
+        override_ph: document.getElementById("simOvPh").checked,
+        override_turbidity: document.getElementById("simOvNtu").checked,
+        suhu: parseFloat(document.getElementById("simSuhuVal").value),
+        ph: parseFloat(document.getElementById("simPhVal").value),
+        turbidity: parseFloat(document.getElementById("simNtuVal").value),
+        trigger_trend_r9: document.getElementById("simTrendR9").checked
+      };
+
+      try {
+        await set(ref(db, "simulasi"), payload);
+        showToast("Parameter simulasi berhasil diterapkan!");
+      } catch (err) {
+        showToast("Gagal menerapkan simulasi: " + err.message, true);
+      }
+    });
+
+    // Reset Semua Simulasi
+    document.getElementById("resetSimBtn").addEventListener("click", async () => {
+      document.getElementById("simOvSuhu").checked = false;
+      document.getElementById("simOvPh").checked = false;
+      document.getElementById("simOvNtu").checked = false;
+      document.getElementById("simTrendR9").checked = false;
+
+      const payload = {
+        override_suhu: false,
+        override_ph: false,
+        override_turbidity: false,
+        suhu: parseFloat(document.getElementById("simSuhuVal").value),
+        ph: parseFloat(document.getElementById("simPhVal").value),
+        turbidity: parseFloat(document.getElementById("simNtuVal").value),
+        trigger_trend_r9: false
+      };
+
+      try {
+        await set(ref(db, "simulasi"), payload);
+        showToast("Semua mode simulasi dimatikan (kembali ke sensor fisik).");
+      } catch (err) {
+        showToast("Gagal mereset simulasi: " + err.message, true);
+      }
+    });
+  </script>
+</body>
+</html>
