@@ -6,9 +6,10 @@
   <title>Guppy Aqua Monitor — Dashboard Pemantauan</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0f172a; color: #f8fafc; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
     .glass-card { background: rgba(30, 41, 59, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(148, 163, 184, 0.12); }
   </style>
 </head>
@@ -45,7 +46,7 @@
   <!-- Main Telemetry Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- Banner Evaluasi Kondisi & Profil Aktif (Minimalistik tanpa kode rule) -->
+    <!-- Banner Evaluasi Kondisi & Profil Aktif (Minimalistik & Ramah Pengguna) -->
     <section id="statusBanner" class="glass-card rounded-2xl p-5 border-l-4 border-l-emerald-500 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div class="space-y-1">
         <div class="flex flex-wrap items-center gap-2">
@@ -61,7 +62,7 @@
       <!-- Info Siklus Probe pH -->
       <div class="flex items-center gap-2 text-xs text-slate-400">
         <span>Siklus Probe pH:</span>
-        <span id="phCycleBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-300 font-mono border border-slate-700">—</span>
+        <span id="phCycleBadge" class="mono px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-300 border border-slate-700">—</span>
       </div>
     </section>
 
@@ -71,10 +72,10 @@
       <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
         <div class="flex items-center justify-between mb-3">
           <span class="text-sm font-medium text-slate-400">Suhu Air</span>
-          <span id="suhuSumberBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">DS18B20</span>
+          <span id="suhuSumberBadge" class="mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">DS18B20</span>
         </div>
         <div class="flex items-baseline gap-2">
-          <span id="valSuhu" class="text-4xl font-bold text-white">--.-</span>
+          <span id="valSuhu" class="mono text-4xl font-bold text-white">--.-</span>
           <span class="text-lg font-medium text-slate-400">°C</span>
         </div>
         <p id="rangeSuhuLabel" class="mt-3 text-xs text-slate-400">Ideal: — °C</p>
@@ -84,10 +85,10 @@
       <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
         <div class="flex items-center justify-between mb-3">
           <span class="text-sm font-medium text-slate-400">Derajat Keasaman (pH)</span>
-          <span id="phSumberBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">PH-4502C</span>
+          <span id="phSumberBadge" class="mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">PH-4502C</span>
         </div>
         <div class="flex items-baseline gap-2">
-          <span id="valPh" class="text-4xl font-bold text-white">-.--</span>
+          <span id="valPh" class="mono text-4xl font-bold text-white">-.--</span>
           <span class="text-lg font-medium text-slate-400">pH</span>
         </div>
         <p id="rangePhLabel" class="mt-3 text-xs text-slate-400">Ideal: — pH</p>
@@ -97,10 +98,10 @@
       <div class="glass-card rounded-2xl p-5 relative overflow-hidden">
         <div class="flex items-center justify-between mb-3">
           <span class="text-sm font-medium text-slate-400">Tingkat Kekeruhan</span>
-          <span id="ntuSumberBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">TSW-30</span>
+          <span id="ntuSumberBadge" class="mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">TSW-30</span>
         </div>
         <div class="flex items-baseline gap-2">
-          <span id="valNtu" class="text-4xl font-bold text-white">--.-</span>
+          <span id="valNtu" class="mono text-4xl font-bold text-white">--.-</span>
           <span class="text-lg font-medium text-slate-400">NTU</span>
         </div>
         <p id="rangeNtuLabel" class="mt-3 text-xs text-slate-400">Batas Maksimal: &lt; — NTU</p>
@@ -116,7 +117,7 @@
             <h3 class="text-base font-bold text-white">Grafik Tren Telemetri Real-Time</h3>
             <p class="text-xs text-slate-400">Riwayat pembaruan parameter suhu, pH, dan kekeruhan</p>
           </div>
-          <span class="text-xs text-slate-500 font-mono" id="lastUpdateText">Update: —</span>
+          <span class="mono text-xs text-slate-500" id="lastUpdateText">Update: —</span>
         </div>
         <div class="h-72 w-full">
           <canvas id="telemetryChart"></canvas>
@@ -178,6 +179,8 @@
         btn.classList.add("bg-cyan-600", "text-white", "border-cyan-500");
       } else {
         label.textContent = "Admin Login";
+        btn.classList.remove("bg-cyan-600", "text-white", "border-cyan-500");
+        btn.classList.add("bg-slate-800", "text-slate-200");
       }
     });
 
@@ -229,9 +232,9 @@
         const el = document.getElementById(id);
         el.textContent = src || "SENSOR";
         if (src === "SIMULASI") {
-          el.className = "text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40";
+          el.className = "mono text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40";
         } else {
-          el.className = "text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700";
+          el.className = "mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700";
         }
       };
       setSourceBadge("suhuSumberBadge", data.suhu_sumber);
@@ -248,7 +251,23 @@
       const isAbnormal = Boolean(data.is_abnormal);
       const banner = document.getElementById("statusBanner");
       const badge = document.getElementById("bannerBadge");
-      document.getElementById("statusRingkasText").textContent = data.status_ringkas || "SEMUA NORMAL";
+
+      // Terjemahkan status teknis ESP32 menjadi bahasa yang ramah pengguna
+      let rawStatus = data.status_ringkas || "SEMUA NORMAL";
+      let friendlyStatus = rawStatus;
+
+      if (!isAbnormal) {
+        friendlyStatus = "Kualitas Air Ideal";
+      } else if (rawStatus.startsWith("ABNORMAL")) {
+        const match = rawStatus.match(/\((\d+)\s*KONDISI\)/i);
+        friendlyStatus = match
+          ? `Perlu Perhatian (${match[1]} Parameter Di Luar Batas)`
+          : "Kualitas Air Perlu Perhatian";
+      } else {
+        friendlyStatus = `Perlu Perhatian: ${rawStatus}`;
+      }
+
+      document.getElementById("statusRingkasText").textContent = friendlyStatus;
       document.getElementById("rekomendasiBox").textContent = data.rekomendasi || "Tidak ada catatan.";
       if (data.nama_ikan) document.getElementById("activeFishName").textContent = data.nama_ikan;
 
