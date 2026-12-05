@@ -29,13 +29,8 @@
         </div>
       </div>
 
-      <!-- Status Perangkat & Tombol Login Admin -->
+      <!-- Tombol Login Admin -->
       <div class="flex items-center gap-3">
-        <div id="deviceStatusBadge" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300">
-          <span id="deviceStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="deviceStatusText">Menghubungkan...</span>
-        </div>
-
         <a href="admin.html" id="adminNavBtn"
            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-cyan-600 text-slate-200 hover:text-white border border-slate-700 hover:border-cyan-500 transition-all shadow-sm">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -179,7 +174,6 @@
     const db = getDatabase(app);
     const auth = getAuth(app);
 
-    // Cek sesi login admin untuk menyesuaikan teks tombol di pojok kanan atas
     onAuthStateChanged(auth, (user) => {
       const label = document.getElementById("adminNavLabel");
       const btn = document.getElementById("adminNavBtn");
@@ -192,7 +186,6 @@
       }
     });
 
-    // Inisialisasi Grafik Chart.js
     const ctx = document.getElementById("telemetryChart").getContext("2d");
     const maxDataPoints = 20;
     const chart = new Chart(ctx, {
@@ -218,7 +211,6 @@
       }
     });
 
-    // Pantau konfigurasi baku mutu aktif (/config)
     onValue(ref(db, "config"), (snapshot) => {
       const cfg = snapshot.val();
       if (!cfg) return;
@@ -230,40 +222,14 @@
       document.getElementById("rangeNtuLabel").textContent = `Batas Maksimal: < ${cfg.turbidity_max} NTU (+${cfg.trend_threshold || 5}/jam)`;
     });
 
-    // Pantau status Online/Offline berdasarkan perubahan uptime_ms ESP32
-    let lastUptime = null;
-    let lastUptimeSeenAt = 0;
-
-    setInterval(() => {
-      const badge = document.getElementById("deviceStatusBadge");
-      const dot = document.getElementById("deviceStatusDot");
-      const text = document.getElementById("deviceStatusText");
-      badge.classList.remove("hidden");
-      if (lastUptime !== null && (Date.now() - lastUptimeSeenAt) < 10000) {
-        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
-        text.textContent = "ESP32 Online";
-      } else {
-        dot.className = "w-2 h-2 rounded-full bg-rose-500";
-        text.textContent = "ESP32 Offline";
-      }
-    }, 2000);
-
-    // Pantau telemetri sensor real-time (/sensor)
     onValue(ref(db, "sensor"), (snapshot) => {
       const data = snapshot.val();
       if (!data) return;
 
-      if (data.uptime_ms !== lastUptime) {
-        lastUptime = data.uptime_ms;
-        lastUptimeSeenAt = Date.now();
-      }
-
-      // Update nilai sensor
       document.getElementById("valSuhu").textContent = Number(data.suhu ?? 0).toFixed(1);
       document.getElementById("valPh").textContent = Number(data.ph ?? 0).toFixed(2);
       document.getElementById("valNtu").textContent = Number(data.turbidity ?? 0).toFixed(1);
 
-      // Badge sumber data (Sensor Fisik vs Simulasi)
       const setSourceBadge = (id, src) => {
         const el = document.getElementById(id);
         el.textContent = src || "SENSOR";
@@ -277,7 +243,6 @@
       setSourceBadge("phSumberBadge", data.ph_sumber);
       setSourceBadge("ntuSumberBadge", data.turbidity_sumber);
 
-      // Siklus pH MOSFET
       const phState = data.ph_state || "STANDBY";
       const sisa = Number(data.ph_sisa_detik || 0);
       const m = Math.floor(sisa / 60);
@@ -285,7 +250,6 @@
       document.getElementById("phCycleBadge").textContent =
         phState === "STANDBY" ? `STANDBY (${m}m ${String(s).padStart(2, "0")}s)` : phState;
 
-      // Banner evaluasi & aturan aktif
       const isAbnormal = Boolean(data.is_abnormal);
       const banner = document.getElementById("statusBanner");
       const badge = document.getElementById("bannerBadge");
@@ -318,7 +282,6 @@
         });
       }
 
-      // Tambah titik grafik Chart.js
       const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       document.getElementById("lastUpdateText").textContent = `Update: ${nowStr}`;
 
